@@ -63,13 +63,15 @@ function simulateForm() {
     const settings = {
       skill,
       platformWidth,
-      moveSpeed: readNumber('#move-speed'),
+      movementSpeed: readNumber('#move-speed'),
       attackDamage: readNumber('#attack-damage'),
       attackCycle: readNumber('#attack-cycle'),
       attackRange: skill.range,
     };
+    if (settings.movementSpeed < 100 || settings.movementSpeed > 140) throw new Error('Movement speed must be between 100% and 140%.');
+    settings.moveSpeed = 125 * (settings.movementSpeed + 20) / 100;
     settings.damagePerCast = settings.attackDamage * skill.multiplier * skill.hits;
-    if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, base damage, and attack cycle must be greater than zero.');
+    if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Movement speed, base damage, and attack cycle must be greater than zero.');
     if (monsters.some(monster => monster.position > platformWidth)) throw new Error('Monster positions must fit within the platform width.');
     const startMode = $('#start-position').value;
     const starts = startMode === 'left' ? [{ label: 'Left', position: 0 }] : startMode === 'middle' ? [{ label: 'Middle', position: platformWidth / 2 }] : [{ label: 'Left', position: 0 }, { label: 'Middle', position: platformWidth / 2 }];
@@ -87,7 +89,7 @@ function simulateForm() {
     drawPlayback(0);
     const result = $('#results');
     result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders from the ${chosen.settings.startLabel.toLowerCase()} start</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
-      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
+      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.movementSpeed}%</strong><span>movement speed (${settings.moveSpeed.toFixed(0)} px/s)</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
       <ol class="sequence">${best.events.map(event => `<li><strong>${escapeHtml(event.monster.name)}</strong> at ${event.monster.position}px — ${event.attacks} cast${event.attacks === 1 ? '' : 's'}, finished at ${event.finish.toFixed(2)}s</li>`).join('')}</ol>`;
   } catch (error) {
     $('#results').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
