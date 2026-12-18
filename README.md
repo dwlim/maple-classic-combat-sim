@@ -4,7 +4,7 @@ A small, deterministic, event-based simulator for comparing platform clear speed
 
 The first MVP evaluates every target order for up to eight monsters. It models movement to attack range, fixed attack cycles, class skill damage, and monster HP. It intentionally does not attempt to recreate the game client or use MapleStory assets.
 
-The current class profiles use max-rank skill behavior: Warrior / Power Strike (260%, 42 px melee range), Rogue / Lucky Seven (140% per star, two stars, 250 px stationary range), Mage / Magic Claw (two hits, 250 px stationary range), and Bowman / Arrow Blow (240%, 250 px stationary range). The default scenario uses four evenly spaced monsters. The simulator can compare left and middle starting positions and selects the faster valid option. The base damage input is applied per hit; attack cycle is still a shared timing input until class-specific animation timing is added.
+The current class profiles use max-rank skill behavior: Warrior / Power Strike (260%, 42 px melee range), Rogue / Lucky Seven (140% per star, two stars, 250 px stationary range), Mage / Magic Claw (two hits, 250 px stationary range), and Bowman / Arrow Blow (240%, 250 px stationary range). The default scenario uses four evenly spaced monsters spanning the full platform, including both endpoints. The simulator can compare left and middle starting positions and selects the faster valid option. The base damage input is applied per hit; attack cycle is still a shared timing input until class-specific animation timing is added.
 
 ## Run locally
 
