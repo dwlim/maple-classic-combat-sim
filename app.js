@@ -5,10 +5,10 @@ let playback = null;
 let animationFrame = null;
 
 const classSkills = {
-  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, note: '260% damage' },
-  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, note: '140% per star, 2 stars' },
-  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, note: '2 hits' },
-  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, note: '240% damage' },
+  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, stationary: false, note: '260% damage' },
+  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, stationary: true, note: '140% per star, 2 stars' },
+  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, stationary: true, note: '2 hits' },
+  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, stationary: true, note: '240% damage' },
 };
 
 function readNumber(id) {
@@ -41,14 +41,14 @@ function simulate(order, settings) {
   let position = settings.playerStart;
   const events = [];
   for (const monster of order) {
-    const distance = Math.max(0, Math.abs(monster.position - position) - settings.attackRange);
+    const distance = settings.skill.stationary ? 0 : Math.max(0, Math.abs(monster.position - position) - settings.attackRange);
     const movement = distance / settings.moveSpeed;
     time += movement;
     const attacks = Math.ceil(monster.hp / settings.damagePerCast);
     const combat = attacks * settings.attackCycle;
     time += combat;
     events.push({ monster, movement, attacks, combat, finish: time });
-    position = monster.position;
+    if (!settings.skill.stationary) position = monster.position;
   }
   return { order, time, events, movement: events.reduce((sum, event) => sum + event.movement, 0), attacks: events.reduce((sum, event) => sum + event.attacks, 0) };
 }
@@ -70,6 +70,9 @@ function simulateForm() {
     settings.damagePerCast = settings.attackDamage * skill.multiplier * skill.hits;
     if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, base damage, and attack cycle must be greater than zero.');
     if (monsters.some(monster => monster.position > settings.platformWidth)) throw new Error('Monster positions must fit within the platform width.');
+    if (skill.stationary && monsters.some(monster => Math.abs(monster.position - settings.playerStart) > skill.range)) {
+      throw new Error(`${skill.skill} can only reach targets within ${skill.range}px of the stationary player.`);
+    }
     const best = permutations(monsters).map(order => simulate(order, settings)).sort((a, b) => a.time - b.time)[0];
     playback = { best, settings, monsters };
     $('#play').disabled = false;
@@ -91,7 +94,7 @@ function drawPlayback(elapsed) {
   const width = stage.width;
   const ground = 178;
   const scale = Math.max(1, settings.platformWidth / (width - 50));
-  const x = positionAt(best, elapsed, settings.playerStart);
+  const x = positionAt(best, elapsed, settings.playerStart, settings.skill.stationary);
   context.clearRect(0, 0, width, stage.height);
   context.fillStyle = '#bfe1ee'; context.fillRect(0, 0, width, stage.height);
   context.fillStyle = '#d9eef3'; context.fillRect(0, 0, width, 115);
@@ -110,7 +113,8 @@ function drawPlayback(elapsed) {
   $('#playback-status').textContent = `${Math.min(elapsed, best.time).toFixed(2)}s / ${best.time.toFixed(2)}s`;
 }
 
-function positionAt(best, elapsed, start) {
+function positionAt(best, elapsed, start, stationary) {
+  if (stationary) return start;
   let position = start;
   let previous = 0;
   for (const event of best.events) {
