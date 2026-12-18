@@ -1,4 +1,8 @@
 const $ = selector => document.querySelector(selector);
+const stage = $('#stage');
+const context = stage.getContext('2d');
+let playback = null;
+let animationFrame = null;
 
 function readNumber(id) {
   const value = Number($(id).value);
@@ -56,6 +60,9 @@ function simulateForm() {
     if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, attack damage, and attack cycle must be greater than zero.');
     if (monsters.some(monster => monster.position > settings.platformWidth)) throw new Error('Monster positions must fit within the platform width.');
     const best = permutations(monsters).map(order => simulate(order, settings)).sort((a, b) => a.time - b.time)[0];
+    playback = { best, settings, monsters };
+    $('#play').disabled = false;
+    drawPlayback(0);
     const result = $('#results');
     result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
       <div class="stats"><div class="stat"><strong>${best.attacks}</strong><span>attacks</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
@@ -66,6 +73,53 @@ function simulateForm() {
 }
 
 function factorial(value) { return value <= 1 ? 1 : value * factorial(value - 1); }
+
+function drawPlayback(elapsed) {
+  if (!playback) return;
+  const { best, settings, monsters } = playback;
+  const width = stage.width;
+  const ground = 178;
+  const scale = Math.max(1, settings.platformWidth / (width - 50));
+  const x = positionAt(best, elapsed, settings.playerStart);
+  context.clearRect(0, 0, width, stage.height);
+  context.fillStyle = '#bfe1ee'; context.fillRect(0, 0, width, stage.height);
+  context.fillStyle = '#d9eef3'; context.fillRect(0, 0, width, 115);
+  context.fillStyle = '#6c9c70'; context.fillRect(18, ground, width - 36, 16);
+  context.fillStyle = '#47704e'; context.fillRect(18, ground + 16, width - 36, 7);
+  monsters.forEach(monster => {
+    const defeated = best.events.find(event => event.monster.index === monster.index && elapsed >= event.finish);
+    const px = 25 + monster.position / scale;
+    if (!defeated) { context.fillStyle = '#e96b73'; context.beginPath(); context.arc(px, ground - 14, 12, Math.PI, 0); context.lineTo(px + 12, ground); context.lineTo(px - 12, ground); context.fill(); context.fillStyle = '#243342'; context.fillRect(px - 5, ground - 12, 3, 3); context.fillRect(px + 3, ground - 12, 3, 3); }
+    context.fillStyle = '#475b68'; context.font = '11px sans-serif'; context.textAlign = 'center'; context.fillText(monster.name, px, ground + 39);
+  });
+  const playerX = 25 + x / scale;
+  context.fillStyle = '#315b9a'; context.fillRect(playerX - 9, ground - 35, 18, 35); context.fillStyle = '#f0c2a0'; context.beginPath(); context.arc(playerX, ground - 43, 9, 0, Math.PI * 2); context.fill();
+  const active = best.events.find(event => elapsed >= event.finish - event.combat && elapsed < event.finish);
+  if (active) { const targetX = 25 + active.monster.position / scale; context.strokeStyle = '#fff2a8'; context.lineWidth = 5; context.beginPath(); context.moveTo(playerX, ground - 22); context.lineTo(targetX, ground - 22); context.stroke(); context.fillStyle = '#a33c48'; context.font = 'bold 12px sans-serif'; context.fillText('ATTACK', playerX, ground - 55); }
+  $('#playback-status').textContent = `${Math.min(elapsed, best.time).toFixed(2)}s / ${best.time.toFixed(2)}s`;
+}
+
+function positionAt(best, elapsed, start) {
+  let position = start;
+  let previous = 0;
+  for (const event of best.events) {
+    const movementEnd = previous + event.movement;
+    if (elapsed < movementEnd) return position + (event.monster.position - position) * ((elapsed - previous) / Math.max(event.movement, 0.0001));
+    if (elapsed < event.finish) return event.monster.position;
+    position = event.monster.position; previous = event.finish;
+  }
+  return position;
+}
+
+function playPlayback() {
+  if (!playback) return;
+  cancelAnimationFrame(animationFrame);
+  const started = performance.now();
+  function frame(now) { const elapsed = (now - started) / 1000; drawPlayback(elapsed); if (elapsed < playback.best.time) animationFrame = requestAnimationFrame(frame); else $('#playback-status').textContent = `Complete — ${playback.best.time.toFixed(2)}s`; }
+  animationFrame = requestAnimationFrame(frame);
+}
+
+$('#play').addEventListener('click', playPlayback);
 function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character])); }
 $('#simulate').addEventListener('click', simulateForm);
 simulateForm();

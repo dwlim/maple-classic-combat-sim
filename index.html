@@ -30,6 +30,12 @@
       <button id="simulate" class="primary" type="button">Find optimal clear</button>
     </section>
 
+    <section class="panel visualizer" aria-labelledby="visualizer-heading">
+      <div class="visualizer-heading"><h2 id="visualizer-heading">Simulation playback</h2><span id="playback-status">Run a simulation first.</span></div>
+      <canvas id="stage" width="860" height="230" aria-label="Animated combat simulation"></canvas>
+      <button id="play" class="secondary" type="button" disabled>Play optimal clear</button>
+    </section>
+
     <section id="results" class="panel results" aria-live="polite">
       <div class="empty">Run a simulation to see the fastest clear sequence.</div>
     </section>
