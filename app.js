@@ -5,10 +5,10 @@ let playback = null;
 let animationFrame = null;
 
 const classSkills = {
-  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, note: '260% damage' },
-  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, note: '140% per star, 2 stars' },
-  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, note: '2 hits' },
-  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, note: '240% damage' },
+  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, note: '260% damage' },
+  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, note: '140% per star, 2 stars' },
+  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, note: '2 hits' },
+  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, note: '240% damage' },
 };
 
 function readNumber(id) {
@@ -57,6 +57,7 @@ function simulateForm() {
   try {
     const monsters = parseMonsters($('#monsters').value);
     const skill = classSkills[$('#class-skill').value];
+    $('#attack-range').value = `${skill.range} px`;
     const settings = {
       skill,
       platformWidth: readNumber('#platform-width'),
@@ -64,7 +65,7 @@ function simulateForm() {
       moveSpeed: readNumber('#move-speed'),
       attackDamage: readNumber('#attack-damage'),
       attackCycle: readNumber('#attack-cycle'),
-      attackRange: readNumber('#attack-range'),
+      attackRange: skill.range,
     };
     settings.damagePerCast = settings.attackDamage * skill.multiplier * skill.hits;
     if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, base damage, and attack cycle must be greater than zero.');
