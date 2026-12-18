@@ -1,0 +1,38 @@
+# Maple Classic Combat Simulator
+
+A small, deterministic, event-based simulator for comparing platform clear speeds in a MapleStory Classic-inspired ruleset.
+
+The first MVP evaluates every target order for up to eight monsters. It models movement to attack range, fixed attack cycles, fixed damage, and monster HP. It intentionally does not attempt to recreate the game client or use MapleStory assets.
+
+## Run locally
+
+Open `index.html` in a browser, or serve the folder with any static HTTP server:
+
+```sh
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
+## Monster input
+
+Use comma-separated entries in this format:
+
+```text
+name:HP:position
+```
+
+Example:
+
+```text
+Slime:115:45, Slime:115:145, Octopus:191:245
+```
+
+## Roadmap
+
+- Data-driven class, skill, weapon, and loadout definitions
+- Attack startup, active, recovery, and hit-frame timing
+- Multi-target hitboxes
+- Platform and vertical movement constraints
+- Monster defense, knockback, and contact damage
+- A visual event timeline for validating optimal sequences
