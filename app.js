@@ -58,11 +58,11 @@ function simulateForm() {
   try {
     const monsters = parseMonsters($('#monsters').value);
     const skill = classSkills[$('#class-skill').value];
+    const platformWidth = readNumber('#platform-width');
     $('#attack-range').value = `${skill.range} px`;
     const settings = {
       skill,
-      platformWidth: readNumber('#platform-width'),
-      playerStart: readNumber('#player-start'),
+      platformWidth,
       moveSpeed: readNumber('#move-speed'),
       attackDamage: readNumber('#attack-damage'),
       attackCycle: readNumber('#attack-cycle'),
@@ -70,17 +70,24 @@ function simulateForm() {
     };
     settings.damagePerCast = settings.attackDamage * skill.multiplier * skill.hits;
     if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, base damage, and attack cycle must be greater than zero.');
-    if (monsters.some(monster => monster.position > settings.platformWidth)) throw new Error('Monster positions must fit within the platform width.');
-    if (skill.stationary && monsters.some(monster => Math.abs(monster.position - settings.playerStart) > skill.range)) {
-      throw new Error(`${skill.skill} can only reach targets within ${skill.range}px of the stationary player.`);
-    }
-    const best = permutations(monsters).map(order => simulate(order, settings)).sort((a, b) => a.time - b.time)[0];
-    playback = { best, settings, monsters };
+    if (monsters.some(monster => monster.position > platformWidth)) throw new Error('Monster positions must fit within the platform width.');
+    const startMode = $('#start-position').value;
+    const starts = startMode === 'left' ? [{ label: 'Left', position: 0 }] : startMode === 'middle' ? [{ label: 'Middle', position: platformWidth / 2 }] : [{ label: 'Left', position: 0 }, { label: 'Middle', position: platformWidth / 2 }];
+    const candidates = starts.map(start => {
+      const candidateSettings = { ...settings, playerStart: start.position, startLabel: start.label };
+      if (skill.stationary && monsters.some(monster => Math.abs(monster.position - candidateSettings.playerStart) > skill.range)) return null;
+      const best = permutations(monsters).map(order => simulate(order, candidateSettings)).sort((a, b) => a.time - b.time)[0];
+      return { best, settings: candidateSettings };
+    }).filter(Boolean);
+    if (!candidates.length) throw new Error(`${skill.skill} cannot reach every target from either starting position.`);
+    const chosen = candidates.sort((a, b) => a.best.time - b.best.time)[0];
+    const { best } = chosen;
+    playback = { best, settings: chosen.settings, monsters };
     $('#play').disabled = false;
     drawPlayback(0);
     const result = $('#results');
-    result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
-      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
+    result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders from the ${chosen.settings.startLabel.toLowerCase()} start</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
+      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
       <ol class="sequence">${best.events.map(event => `<li><strong>${escapeHtml(event.monster.name)}</strong> at ${event.monster.position}px — ${event.attacks} cast${event.attacks === 1 ? '' : 's'}, finished at ${event.finish.toFixed(2)}s</li>`).join('')}</ol>`;
   } catch (error) {
     $('#results').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;

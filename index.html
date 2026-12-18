@@ -19,14 +19,14 @@
       <div class="form-grid">
         <label>Class and skill<select id="class-skill"><option value="warrior">Warrior — Power Strike</option><option value="rogue">Rogue — Lucky Seven</option><option value="mage">Mage — Magic Claw</option><option value="bowman">Bowman — Arrow Blow</option></select></label>
         <label>Platform width (px)<input id="platform-width" type="number" min="1" value="300"></label>
-        <label>Player start (px)<input id="player-start" type="number" min="0" value="0"></label>
+        <label>Starting position<select id="start-position"><option value="best">Best of left or middle</option><option value="left">Left side</option><option value="middle">Middle</option></select></label>
         <label>Move speed (px/s)<input id="move-speed" type="number" min="1" value="90"></label>
         <label>Base damage per hit<input id="attack-damage" type="number" min="1" value="120"></label>
         <label>Attack cycle (s)<input id="attack-cycle" type="number" min="0.01" step="0.01" value="1.8"></label>
         <label>Skill range<input id="attack-range" type="text" value="42 px" readonly></label>
       </div>
-      <label class="wide-label">Monsters <span class="help">Format: name:HP:position, separated by commas</span>
-        <input id="monsters" type="text" value="Slime:115:45, Slime:115:145, Octopus:191:245">
+      <label class="wide-label">Monsters <span class="help">Four monsters are generated evenly across the platform; you can edit the names, HP, or positions.</span>
+        <input id="monsters" type="text" value="Slime 1:115:60, Slime 2:115:120, Slime 3:115:180, Slime 4:115:240">
       </label>
       <button id="simulate" class="primary" type="button">Find optimal clear</button>
     </section>
@@ -47,7 +47,7 @@
         <li>Movement and combat are modeled as sequential events.</li>
         <li>Ranged skills keep the player stationary and attack any target within skill range; Power Strike moves into melee range.</li>
         <li>Selected max-rank skills convert base damage into fixed damage per cast; attack cycle is configurable.</li>
-        <li>The optimizer evaluates every target order for up to eight monsters.</li>
+        <li>The optimizer evaluates every target order for up to eight monsters and can compare left-side and middle starts.</li>
       </ul>
     </section>
   </main>
