@@ -4,6 +4,13 @@ const context = stage.getContext('2d');
 let playback = null;
 let animationFrame = null;
 
+const classSkills = {
+  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, note: '260% damage' },
+  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, note: '140% per star, 2 stars' },
+  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, note: '2 hits' },
+  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, note: '240% damage' },
+};
+
 function readNumber(id) {
   const value = Number($(id).value);
   if (!Number.isFinite(value) || value < 0) throw new Error(`Enter a valid value for ${id.slice(1)}.`);
@@ -37,7 +44,7 @@ function simulate(order, settings) {
     const distance = Math.max(0, Math.abs(monster.position - position) - settings.attackRange);
     const movement = distance / settings.moveSpeed;
     time += movement;
-    const attacks = Math.ceil(monster.hp / settings.attackDamage);
+    const attacks = Math.ceil(monster.hp / settings.damagePerCast);
     const combat = attacks * settings.attackCycle;
     time += combat;
     events.push({ monster, movement, attacks, combat, finish: time });
@@ -49,7 +56,9 @@ function simulate(order, settings) {
 function simulateForm() {
   try {
     const monsters = parseMonsters($('#monsters').value);
+    const skill = classSkills[$('#class-skill').value];
     const settings = {
+      skill,
       platformWidth: readNumber('#platform-width'),
       playerStart: readNumber('#player-start'),
       moveSpeed: readNumber('#move-speed'),
@@ -57,7 +66,8 @@ function simulateForm() {
       attackCycle: readNumber('#attack-cycle'),
       attackRange: readNumber('#attack-range'),
     };
-    if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, attack damage, and attack cycle must be greater than zero.');
+    settings.damagePerCast = settings.attackDamage * skill.multiplier * skill.hits;
+    if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Move speed, base damage, and attack cycle must be greater than zero.');
     if (monsters.some(monster => monster.position > settings.platformWidth)) throw new Error('Monster positions must fit within the platform width.');
     const best = permutations(monsters).map(order => simulate(order, settings)).sort((a, b) => a.time - b.time)[0];
     playback = { best, settings, monsters };
@@ -65,8 +75,8 @@ function simulateForm() {
     drawPlayback(0);
     const result = $('#results');
     result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
-      <div class="stats"><div class="stat"><strong>${best.attacks}</strong><span>attacks</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
-      <ol class="sequence">${best.events.map(event => `<li><strong>${escapeHtml(event.monster.name)}</strong> at ${event.monster.position}px — ${event.attacks} attack${event.attacks === 1 ? '' : 's'}, finished at ${event.finish.toFixed(2)}s</li>`).join('')}</ol>`;
+      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
+      <ol class="sequence">${best.events.map(event => `<li><strong>${escapeHtml(event.monster.name)}</strong> at ${event.monster.position}px — ${event.attacks} cast${event.attacks === 1 ? '' : 's'}, finished at ${event.finish.toFixed(2)}s</li>`).join('')}</ol>`;
   } catch (error) {
     $('#results').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
   }

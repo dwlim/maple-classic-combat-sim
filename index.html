@@ -17,10 +17,11 @@
     <section class="panel" aria-labelledby="setup-heading">
       <h2 id="setup-heading">Simulation setup</h2>
       <div class="form-grid">
+        <label>Class and skill<select id="class-skill"><option value="warrior">Warrior — Power Strike</option><option value="rogue">Rogue — Lucky Seven</option><option value="mage">Mage — Magic Claw</option><option value="bowman">Bowman — Arrow Blow</option></select></label>
         <label>Platform width (px)<input id="platform-width" type="number" min="1" value="300"></label>
         <label>Player start (px)<input id="player-start" type="number" min="0" value="0"></label>
         <label>Move speed (px/s)<input id="move-speed" type="number" min="1" value="90"></label>
-        <label>Attack damage<input id="attack-damage" type="number" min="1" value="120"></label>
+        <label>Base damage per hit<input id="attack-damage" type="number" min="1" value="120"></label>
         <label>Attack cycle (s)<input id="attack-cycle" type="number" min="0.01" step="0.01" value="1.8"></label>
         <label>Attack range (px)<input id="attack-range" type="number" min="0" value="42"></label>
       </div>
@@ -45,7 +46,7 @@
       <ul>
         <li>Movement and combat are modeled as sequential events.</li>
         <li>Each monster must be reached before it can be attacked.</li>
-        <li>Attacks deal fixed damage and use a fixed cycle time.</li>
+        <li>Selected max-rank skills convert base damage into fixed damage per cast; attack cycle is configurable.</li>
         <li>The optimizer evaluates every target order for up to eight monsters.</li>
       </ul>
     </section>
