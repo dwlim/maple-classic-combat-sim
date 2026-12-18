@@ -45,9 +45,10 @@ function simulate(order, settings) {
     const movement = distance / settings.moveSpeed;
     time += movement;
     const attacks = Math.ceil(monster.hp / settings.damagePerCast);
+    const combatStart = time;
     const combat = attacks * settings.attackCycle;
     time += combat;
-    events.push({ monster, movement, attacks, combat, finish: time });
+    events.push({ monster, movement, attacks, combat, combatStart, finish: time });
     if (!settings.skill.stationary) position = monster.position;
   }
   return { order, time, events, movement: events.reduce((sum, event) => sum + event.movement, 0), attacks: events.reduce((sum, event) => sum + event.attacks, 0) };
@@ -108,8 +109,17 @@ function drawPlayback(elapsed) {
   });
   const playerX = 25 + x / scale;
   context.fillStyle = '#315b9a'; context.fillRect(playerX - 9, ground - 35, 18, 35); context.fillStyle = '#f0c2a0'; context.beginPath(); context.arc(playerX, ground - 43, 9, 0, Math.PI * 2); context.fill();
-  const active = best.events.find(event => elapsed >= event.finish - event.combat && elapsed < event.finish);
-  if (active) { const targetX = 25 + active.monster.position / scale; context.strokeStyle = '#fff2a8'; context.lineWidth = 5; context.beginPath(); context.moveTo(playerX, ground - 22); context.lineTo(targetX, ground - 22); context.stroke(); context.fillStyle = '#a33c48'; context.font = 'bold 12px sans-serif'; context.fillText('ATTACK', playerX, ground - 55); }
+  const active = best.events.find(event => elapsed >= event.combatStart && elapsed < event.finish);
+  if (active) {
+    const cast = Math.min(active.attacks, Math.floor((elapsed - active.combatStart) / settings.attackCycle) + 1);
+    const targetX = 25 + active.monster.position / scale;
+    context.strokeStyle = '#fff2a8'; context.lineWidth = 5; context.beginPath(); context.moveTo(playerX, ground - 22); context.lineTo(targetX, ground - 22); context.stroke();
+    context.fillStyle = '#a33c48'; context.font = 'bold 12px sans-serif'; context.fillText(`ATTACK ${cast}/${active.attacks}`, playerX, ground - 55);
+    $('#attack-message').textContent = `${settings.skill.skill} → ${active.monster.name} — cast ${cast}/${active.attacks}`;
+  } else {
+    const next = best.events.find(event => elapsed < event.combatStart);
+    $('#attack-message').textContent = next ? `Moving to ${next.monster.name}…` : 'All attacks complete.';
+  }
   $('#playback-status').textContent = `${Math.min(elapsed, best.time).toFixed(2)}s / ${best.time.toFixed(2)}s`;
 }
 
