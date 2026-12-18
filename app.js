@@ -101,7 +101,7 @@ function drawPlayback(elapsed) {
   const { best, settings, monsters } = playback;
   const width = stage.width;
   const ground = 178;
-  const scale = Math.max(1, settings.platformWidth / (width - 50));
+  const scale = settings.platformWidth / (width - 50);
   const x = positionAt(best, elapsed, settings.playerStart, settings.skill.stationary);
   context.clearRect(0, 0, width, stage.height);
   context.fillStyle = '#bfe1ee'; context.fillRect(0, 0, width, stage.height);
