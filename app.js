@@ -5,10 +5,20 @@ let playback = null;
 let animationFrame = null;
 
 const classSkills = {
-  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, stationary: false, animationMs: 720, weapon: 'Fast (4) one-handed weapon', note: '260% damage' },
-  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) claw', note: '140% per star, 2 stars' },
-  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, stationary: true, animationMs: 810, weapon: 'Average (6) spell timing', note: '2 hits' },
-  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) bow', note: '240% damage' },
+  warrior: { className: 'Warrior', job: '1st job', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, stationary: false, animationMs: 720, weapon: 'Fast (4) one-handed weapon', note: '260% damage' },
+  rogue: { className: 'Rogue', job: '1st job', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) claw', note: '140% per star, 2 stars' },
+  mage: { className: 'Mage', job: '1st job', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, stationary: true, animationMs: 810, weapon: 'Average (6) spell timing', note: '2 hits' },
+  bowman: { className: 'Bowman', job: '1st job', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) bow', note: '240% damage' },
+  fighter: { className: 'Fighter', job: '2nd job', skill: 'Slash Blast', multiplier: 2.6, hits: 1, range: 130, stationary: false, animationMs: 720, weapon: 'Fast (4) one-handed weapon', note: '260% damage' },
+  page: { className: 'Page', job: '2nd job', skill: 'Slash Blast', multiplier: 2.6, hits: 1, range: 130, stationary: false, animationMs: 720, weapon: 'Fast (4) one-handed weapon', note: '260% damage' },
+  spearman: { className: 'Spearman', job: '2nd job', skill: 'Ground Smash', multiplier: 2.2, hits: 1, range: 130, stationary: false, animationMs: 870, weapon: 'Slow (7) spear', note: '220% damage' },
+  assassin: { className: 'Assassin', job: '2nd job', skill: 'Drain', multiplier: 1.6, hits: 1, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) claw', note: '160% damage' },
+  bandit: { className: 'Bandit', job: '2nd job', skill: 'Savage Blow', multiplier: 0.75, hits: 6, range: 130, stationary: false, animationMs: 780, weapon: 'Fast (4) dagger', note: '75% × 6 hits' },
+  hunter: { className: 'Hunter', job: '2nd job', skill: 'Arrow Bomb', multiplier: 1.6, hits: 1, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) bow', note: '160% damage' },
+  crossbowman: { className: 'Crossbowman', job: '2nd job', skill: 'Iron Arrow', multiplier: 1.8, hits: 1, range: 250, stationary: true, animationMs: 840, weapon: 'Slow (7) crossbow', note: '180% damage' },
+  firepoison: { className: 'Fire/Poison Wizard', job: '2nd job', skill: 'Fire Arrow', multiplier: 1.2, hits: 1, range: 250, stationary: true, animationMs: 810, weapon: 'Average (6) spell timing', note: '120% Fire damage' },
+  icelightning: { className: 'Ice/Lightning Wizard', job: '2nd job', skill: 'Cold Beam', multiplier: 1.5, hits: 1, range: 250, stationary: true, animationMs: 810, weapon: 'Average (6) spell timing', note: '150% Ice damage' },
+  cleric: { className: 'Cleric', job: '2nd job', skill: 'Holy Arrow', multiplier: 1.7, hits: 1, range: 250, stationary: true, animationMs: 810, weapon: 'Average (6) spell timing', note: '170% Holy damage' },
 };
 
 function readNumber(id) {
@@ -90,7 +100,7 @@ function simulateForm() {
     drawPlayback(0);
     const result = $('#results');
     result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders from the ${chosen.settings.startLabel.toLowerCase()} start</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
-      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${(settings.attackCycle * 1000).toFixed(0)} ms</strong><span>no-Booster animation · ${skill.weapon}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.movementSpeed}%</strong><span>movement speed (${settings.moveSpeed.toFixed(0)} px/s)</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
+      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.job} · ${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${(settings.attackCycle * 1000).toFixed(0)} ms</strong><span>no-Booster animation · ${skill.weapon}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.movementSpeed}%</strong><span>movement speed (${settings.moveSpeed.toFixed(0)} px/s)</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
       <ol class="sequence">${best.events.map(event => `<li><strong>${escapeHtml(event.monster.name)}</strong> at ${event.monster.position}px — ${event.attacks} cast${event.attacks === 1 ? '' : 's'}, finished at ${event.finish.toFixed(2)}s</li>`).join('')}</ol>`;
   } catch (error) {
     $('#results').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;

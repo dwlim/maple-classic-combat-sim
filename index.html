@@ -17,7 +17,7 @@
     <section class="panel" aria-labelledby="setup-heading">
       <h2 id="setup-heading">Simulation setup</h2>
       <div class="form-grid">
-        <label>Class and skill<select id="class-skill"><option value="warrior">Warrior — Power Strike</option><option value="rogue">Rogue — Lucky Seven</option><option value="mage">Mage — Magic Claw</option><option value="bowman">Bowman — Arrow Blow</option></select></label>
+        <label>Class and skill<select id="class-skill"><optgroup label="1st job"><option value="warrior">Warrior — Power Strike</option><option value="rogue">Rogue — Lucky Seven</option><option value="mage">Mage — Magic Claw</option><option value="bowman">Bowman — Arrow Blow</option></optgroup><optgroup label="2nd job"><option value="fighter">Fighter — Slash Blast</option><option value="page">Page — Slash Blast</option><option value="spearman">Spearman — Ground Smash</option><option value="assassin">Assassin — Drain</option><option value="bandit">Bandit — Savage Blow</option><option value="hunter">Hunter — Arrow Bomb</option><option value="crossbowman">Crossbowman — Iron Arrow</option><option value="firepoison">Fire/Poison Wizard — Fire Arrow</option><option value="icelightning">Ice/Lightning Wizard — Cold Beam</option><option value="cleric">Cleric — Holy Arrow</option></optgroup></select></label>
         <label>Platform width (px)<input id="platform-width" type="number" min="1" value="600"></label>
         <label>Starting position<select id="start-position"><option value="best">Best of left or middle</option><option value="left">Left side</option><option value="middle">Middle</option></select></label>
         <label>Movement speed (%)<input id="move-speed" type="number" min="100" max="140" step="1" value="100"></label>
@@ -45,8 +45,8 @@
       <h2>Current model</h2>
       <ul>
         <li>Movement uses Classic World speed: 125 × (movement speed + 20) ÷ 100 pixels per second, from 100% to 140%.</li>
-        <li>Ranged skills keep the player stationary and attack any target within skill range; Power Strike moves into melee range.</li>
-        <li>Selected max-rank skills convert base damage into fixed damage per cast; attack cycle is configurable.</li>
+        <li>Ranged skills keep the player stationary and attack any target within skill range; melee skills move into their listed attack range.</li>
+        <li>Selected max-rank 1st- or 2nd-job skills convert base damage into fixed damage per cast; multi-target skills are currently evaluated one target at a time.</li>
         <li>The optimizer evaluates every target order for up to eight monsters and can compare left-side and middle starts.</li>
       </ul>
     </section>
