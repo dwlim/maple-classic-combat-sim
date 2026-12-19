@@ -5,10 +5,10 @@ let playback = null;
 let animationFrame = null;
 
 const classSkills = {
-  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, stationary: false, note: '260% damage' },
-  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, stationary: true, note: '140% per star, 2 stars' },
-  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, stationary: true, note: '2 hits' },
-  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, stationary: true, note: '240% damage' },
+  warrior: { className: 'Warrior', skill: 'Power Strike', multiplier: 2.6, hits: 1, range: 42, stationary: false, animationMs: 720, weapon: 'Fast (4) one-handed weapon', note: '260% damage' },
+  rogue: { className: 'Rogue', skill: 'Lucky Seven', multiplier: 1.4, hits: 2, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) claw', note: '140% per star, 2 stars' },
+  mage: { className: 'Mage', skill: 'Magic Claw', multiplier: 1, hits: 2, range: 250, stationary: true, animationMs: 810, weapon: 'Average (6) spell timing', note: '2 hits' },
+  bowman: { className: 'Bowman', skill: 'Arrow Blow', multiplier: 2.4, hits: 1, range: 250, stationary: true, animationMs: 750, weapon: 'Fast (5) bow', note: '240% damage' },
 };
 
 function readNumber(id) {
@@ -60,18 +60,19 @@ function simulateForm() {
     const skill = classSkills[$('#class-skill').value];
     const platformWidth = readNumber('#platform-width');
     $('#attack-range').value = `${skill.range} px`;
+    $('#attack-cycle').value = `${skill.animationMs} ms — no Booster`;
     const settings = {
       skill,
       platformWidth,
       movementSpeed: readNumber('#move-speed'),
       attackDamage: readNumber('#attack-damage'),
-      attackCycle: readNumber('#attack-cycle'),
+      attackCycle: skill.animationMs / 1000,
       attackRange: skill.range,
     };
     if (settings.movementSpeed < 100 || settings.movementSpeed > 140) throw new Error('Movement speed must be between 100% and 140%.');
     settings.moveSpeed = 125 * (settings.movementSpeed + 20) / 100;
     settings.damagePerCast = settings.attackDamage * skill.multiplier * skill.hits;
-    if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Movement speed, base damage, and attack cycle must be greater than zero.');
+    if (!settings.moveSpeed || !settings.attackDamage || !settings.attackCycle) throw new Error('Movement speed, base damage, and animation timing must be greater than zero.');
     if (monsters.some(monster => monster.position > platformWidth)) throw new Error('Monster positions must fit within the platform width.');
     const startMode = $('#start-position').value;
     const starts = startMode === 'left' ? [{ label: 'Left', position: 0 }] : startMode === 'middle' ? [{ label: 'Middle', position: platformWidth / 2 }] : [{ label: 'Left', position: 0 }, { label: 'Middle', position: platformWidth / 2 }];
@@ -89,7 +90,7 @@ function simulateForm() {
     drawPlayback(0);
     const result = $('#results');
     result.innerHTML = `<div class="result-head"><div><h2>Optimal clear</h2><p class="empty">Fastest of ${factorial(monsters.length).toLocaleString()} target orders from the ${chosen.settings.startLabel.toLowerCase()} start</p></div><div class="time">${best.time.toFixed(2)}s</div></div>
-      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.movementSpeed}%</strong><span>movement speed (${settings.moveSpeed.toFixed(0)} px/s)</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
+      <div class="stats"><div class="stat"><strong>${skill.className}</strong><span>${skill.skill} · ${skill.note}</span></div><div class="stat"><strong>${(settings.attackCycle * 1000).toFixed(0)} ms</strong><span>no-Booster animation · ${skill.weapon}</span></div><div class="stat"><strong>${chosen.settings.startLabel}</strong><span>starting side</span></div><div class="stat"><strong>${settings.movementSpeed}%</strong><span>movement speed (${settings.moveSpeed.toFixed(0)} px/s)</span></div><div class="stat"><strong>${settings.damagePerCast.toFixed(1)}</strong><span>damage per cast</span></div><div class="stat"><strong>${best.attacks}</strong><span>casts</span></div><div class="stat"><strong>${best.movement.toFixed(2)}s</strong><span>movement time</span></div><div class="stat"><strong>${best.events.length}</strong><span>monsters defeated</span></div></div>
       <ol class="sequence">${best.events.map(event => `<li><strong>${escapeHtml(event.monster.name)}</strong> at ${event.monster.position}px — ${event.attacks} cast${event.attacks === 1 ? '' : 's'}, finished at ${event.finish.toFixed(2)}s</li>`).join('')}</ol>`;
   } catch (error) {
     $('#results').innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
@@ -157,6 +158,11 @@ function playPlayback() {
 }
 
 $('#play').addEventListener('click', playPlayback);
+$('#class-skill').addEventListener('change', event => {
+  const skill = classSkills[event.target.value];
+  $('#attack-range').value = `${skill.range} px`;
+  $('#attack-cycle').value = `${skill.animationMs} ms — no Booster`;
+});
 function escapeHtml(value) { return String(value).replace(/[&<>'"]/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[character])); }
 $('#simulate').addEventListener('click', simulateForm);
 simulateForm();
